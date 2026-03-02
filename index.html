@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Pong</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=13">
+</head>
+
+<body>
+    <div class="game-container">
+        <div>Press Q to "quit" and go back to the Menu</div>
+        <canvas id="pongCanvas"></canvas>
+        <div id="startScreen" class="overlay">
+            <h1>NEON PONG</h1>
+            <div class="mobile-toggle">
+                <span>Single Player</span>
+                <label class="switch">
+                    <input type="checkbox" id="mobileModeToggle">
+                    <span class="slider round"></span>
+                </label>
+
+                <span>CHOOSE PADDLE</span>
+                <div class="color-options">
+                    <div class="color-box selected" data-paddle="p1" style="background: #0066ff;" title="Blue (Left)">
+                    </div>
+                    <div class="color-box" data-paddle="p2" style="background: #ff00cc;" title="Pink (Right)"></div>
+                    <div class="color-box" data-paddle="pTop" style="background: #0f0;" title="Green (Top)"></div>
+                    <div class="color-box" data-paddle="pBottom" style="background: #f00;" title="Red (Bottom)"></div>
+                </div>
+            </div>
+            <div>
+                <p class="controls" style="margin-top: 20px;">P1 (Blue): W/S | P2 (Pink): Arrows | Party: Z/X (Red
+                    Bottom) O/P (Green Top)</p>
+            </div>
+            <div class="menu-buttons">
+                <div class="menu-column">
+                    <h3>Standard</h3>
+                    <div class="category-group">
+                        <button id="btnSingle" class="menu-btn">COMPUTER</button>
+                        <button id="btnMulti" class="menu-btn">MULTIPLAYER</button>
+                        <button id="btnParty" class="menu-btn">PARTY</button>
+                        <button id="btnAiParty" class="menu-btn">AI PARTY</button>
+                        <button id="btnTeam" class="menu-btn">TEAM</button>
+                    </div>
+                </div>
+
+                <div class="menu-column">
+                    <h3>Environmental</h3>
+                    <div class="category-group">
+                        <button id="btnGravity" class="menu-btn">GRAVITY</button>
+                        <button id="btnWind" class="menu-btn">WIND</button>
+                        <button id="btnInverted" class="menu-btn">INVERTED</button>
+                        <button id="btnTime" class="menu-btn">TIME</button>
+                        <button id="btnWater" class="menu-btn">WATER</button>
+                        <button id="btnIce" class="menu-btn">ICE</button>
+                    </div>
+                </div>
+
+                <div class="menu-column">
+                    <h3>Combat</h3>
+                    <div class="category-group">
+                        <button id="btnLaser" class="menu-btn">LASER</button>
+                        <button id="btnMinefield" class="menu-btn">MINEFIELD</button>
+                        <button id="btnDodgeball" class="menu-btn">DODGEBALL</button>
+                        <button id="btnBoss" class="menu-btn">BOSS</button>
+                        <button id="btnZombie" class="menu-btn">ZOMBIE</button>
+                    </div>
+                </div>
+
+                <div class="menu-column">
+                    <h3>Arcade</h3>
+                    <div class="category-group">
+                        <button id="btnSticky" class="menu-btn">STICKY</button>
+                        <button id="btnCurve" class="menu-btn">CURVE</button>
+                        <button id="btnSplit" class="menu-btn">SPLIT</button>
+                        <button id="btnPortal" class="menu-btn">PORTAL</button>
+                        <button id="btnPinball" class="menu-btn">PINBALL</button>
+                        <button id="btnTetris" class="menu-btn">TETRIS</button>
+                        <button id="btnShape" class="menu-btn">SHAPE</button>
+                        <button id="btnGlitch" class="menu-btn">GLITCH</button>
+                        <button id="btnTrace" class="menu-btn">TRACE</button>
+                        <button id="btnMultiChaos" class="menu-btn">MULTIBALL</button>
+                        <button id="btnRhythm" class="menu-btn">RHYTHM</button>
+                    </div>
+                </div>
+
+                <div class="menu-column">
+                    <h3>Legendary</h3>
+                    <div class="category-group">
+                        <button id="btnImpossible" class="menu-btn special">IMPOSSIBLE</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Controls info below -->
+        </div>
+        <div id="mobileLaserBtn" class="mobile-laser-btn hidden">FIRE</div>
+    </div>
+    <div id="gameOverScreen" class="overlay hidden">
+        <h1 id="winnerText">GAME OVER</h1>
+        <p>Press SPACE to Restart</p>
+    </div>
+    <div id="streakDisplay" class="streak-display hidden">0</div>
+    <div id="countdownDisplay" class="countdown hidden"></div>
+    <div id="highScoreDisplay" class="high-score-display hidden">BEST: 0</div>
+    <div class="score-board">
+        <div id="playerScore" class="score">0</div>
+        <div id="aiScore" class="score">0</div>
+    </div>
+    <div id="partyScoreBoard" class="party-score-board hidden">
+        <!-- Pink (Right Paddle) - Top Left -->
+        <div id="scorePink" class="party-score top-left" style="color: #ff00cc">0</div>
+        <!-- Green (Top Paddle) - Top Right -->
+        <div id="scoreGreen" class="party-score top-right" style="color: #0f0">0</div>
+        <!-- Blue (Left Paddle) - Bottom Left -->
+        <div id="scoreBlue" class="party-score bottom-left" style="color: #0066ff">0</div>
+        <!-- Red (Bottom Paddle) - Bottom Right -->
+        <div id="scoreRed" class="party-score bottom-right" style="color: #f00">0</div>
+    </div>
+
+    <button id="muteBtn" class="mute-btn">MUSIC: ON</button>
+    <script>
+        window.onerror = function (msg, url, line, col, error) {
+            alert("Global Error:\n" + msg + "\nLine: " + line + "\nStack: " + (error ? error.stack : "n/a"));
+            return false;
+        };
+    </script>
+    <script src="script.js?v=25" onerror="alert('Failed to load script.js')"></script>
+    </div>
+</body>
+
+</html>
